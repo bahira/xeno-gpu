@@ -9,10 +9,10 @@ Codex v3.0 T4 campaign.
 
 - **No GPU is available on the machine this repo was assembled on.** Nothing here
   was executed on a GPU by this repo's author since the T4 run.
-- The CUDA kernels of Codex v3.0 (Top7-3Bit unpack+GEMV, Hölder KV pruning fused,
-  bucket `dp4a`, Q6/Q8 GEMV, Turbo CUDAGraph, INT8 Tensor Core) were written in a
-  Colab notebook. **They are not yet extracted as standalone `.cu` files here.**
-  The notebook is archived in [xeno-papers](https://github.com/bahira/xeno-papers).
+- The CUDA kernels of Codex v3.0 are now extracted verbatim into `cuda/` (see its
+  README): they are the notebook sources, without the host harness, and are
+  **not compiled or run** here. The notebook is archived in
+  [xeno-papers](https://github.com/bahira/xeno-papers).
 - What is here is the source that exists as files: the WebGPU shaders, the CPU
   simulation of the 32-lane GPU kernel, and the bucket-factored CUDA kernel.
 
