@@ -34,6 +34,16 @@ Codex v3.0 T4 campaign.
   `max|dy| = 1.19e-07` float32 vs a double reference).
 - `web/xeno_decode.js` decodes the fixture bit-exact in Node.
 
+Re-ran here (WSL Ubuntu for the C, Node 24 on Windows for the JS):
+
+- `gcc -O3 -mavx2 -mfma -fopenmp -I <XENO-2765>/usecases/part3
+  usecases/xeno_gpu_cuda_simt.c -lm` then run:
+  `[XENO-GPU-SIMT32] memcmp=OK | exp=3680 B + sm=8192 B (72.46%)` -- identical.
+- `web/xeno_decode.js` with the project fixture (`points.xv7` vs `points.bf16`,
+  N=393216): `T2 bit-exact: true | T1 cosine: 1.000000 | T0 finite: true`.
+
+The CUDA kernels stay uncompiled: no `nvcc` and no GPU on this machine.
+
 ## What is not verified
 
 - Any real GPU timing, VRAM bandwidth, occupancy or numerical drift on hardware.
