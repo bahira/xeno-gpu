@@ -12,28 +12,37 @@ notebook cell index in its name.
 | `11_holder_kv_4.cu` | Hölder KV pruning (fused) |
 | `11_holder_kv_5.cu` | Hölder KV pruning (second variant) |
 
-## Status: unverified
+## Status
 
-- **No GPU was available** where these were extracted. They are not compiled or
-  run by this repository.
+- **Compiled in CI, not yet run on a GPU.** `.github/workflows/cuda.yml`
+  compiles every kernel and harness for sm_121 (CUDA 13.0.3 container) and runs
+  the CPU references; there is still no GPU where this was written, so no
+  kernel has been executed.
 - They are the T4 sources, not a curated library: includes, launch code and
   host-side glue were in the notebook around them and are not included here.
 - The numbers they produced (Codex v3.0) are in the papers; this repository
   only makes the source reviewable.
 
-## Build (on a CUDA machine)
+## Build and test
 
-```bash
-nvcc -O3 -arch=sm_75 your_harness.cu 07_top7_gemv_2.cu -o top7
-```
+CPU references (no GPU, no CUDA toolkit needed):
 
-DGX Spark (GB10, Blackwell, compute capability 12.1) needs CUDA >= 13.0:
-`nvcc -O3 -gencode arch=compute_121,code=sm_121 ...`.
+    make ref    # or: gcc -O2 -Wall -Wextra test_ref.c -o test_ref -lm && ./test_ref
 
-You need to supply the host harness (buffers, launches) that the notebook had.
+Kernels and harnesses (needs nvcc; the default target is sm_121, the DGX Spark):
+
+    make harness standalone    # or: make ARCH=-arch=sm_75 for Turing/T4
+
+`harness05` and `harness09` compare the GPU output against `ref05.h`/`ref09.h`
+and print PASS/FAIL; run them on a machine with a GPU.
 
 ## What would make this a real library
 
-1. A common header with the kernel signatures and a host launcher.
-2. A CPU reference for each kernel and a comparison test.
-3. CI on a GPU runner.
+1. ~~A common header with the kernel signatures and a host launcher.~~
+   `xeno_kernels.h` plus `harness05.cu`/`harness09.cu` do this for the 05/09
+   kernels; 07 and 11 already carry their own main.
+2. ~~A CPU reference for each kernel and a comparison test.~~
+   `ref05.h`/`ref09.h` + `test_ref.c` cover 05/09; 07 and 11 compare inside
+   their own mains.
+3. CI on a GPU runner. Compile-only CI exists now; a GPU runner is still
+   missing.
