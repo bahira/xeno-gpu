@@ -1,0 +1,26 @@
+name: xeno-gpu CUDA CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  cpu-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the CPU references
+        run: gcc -O2 -Wall -Wextra cuda/test_ref.c -o cuda/test_ref -lm && ./cuda/test_ref
+
+  cuda-compile:
+    runs-on: ubuntu-latest
+    container: nvidia/cuda:13.0.3-devel-ubuntu24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile every kernel and harness for sm_121 (no GPU on the runner)
+        run: |
+          cd cuda
+          make harness standalone ARCH="-gencode arch=compute_121,code=sm_121"
