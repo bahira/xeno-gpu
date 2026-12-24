@@ -14,10 +14,12 @@ notebook cell index in its name.
 
 ## Status
 
-- **Compiled in CI, not yet run on a GPU.** `.github/workflows/cuda.yml`
-  compiles every kernel and harness for sm_121 (CUDA 13.0.3 container) and runs
-  the CPU references; there is still no GPU where this was written, so no
-  kernel has been executed.
+- **Compiled for sm_121 in CI; executed on DGX Spark (GB10, sm_121, CUDA
+  13.0.88) on 2026-12-24.** `make harness standalone` builds; `harness05` PASS,
+  `harness09` PASS (K=256, K=2048), `top7` 270 GB/s VRAM (1.63× vs raw uint4),
+  `holder_kv` 97.50 % pruned recall 100 % (×78.19), `holder_kv_wave` 98.61 %
+  tiles pruned `memcmp==0` PASS. T4 ≠ GB10: deterministic columns only, no
+  speed comparison against T4 is claimed.
 - They are the T4 sources, not a curated library: includes, launch code and
   host-side glue were in the notebook around them and are not included here.
 - The numbers they produced (Codex v3.0) are in the papers; this repository

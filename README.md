@@ -42,12 +42,22 @@ Re-ran here (WSL Ubuntu for the C, Node 24 on Windows for the JS):
 - `web/xeno_decode.js` with the project fixture (`points.xv7` vs `points.bf16`,
   N=393216): `T2 bit-exact: true | T1 cosine: 1.000000 | T0 finite: true`.
 
-The CUDA kernels stay uncompiled: no `nvcc` and no GPU on this machine.
+The CUDA kernels stay uncompiled on the author's laptop; they were compiled and
+executed on **DGX Spark (GB10, sm_121, CUDA 13.0.88)** on 2026-12-24:
+
+| Harness | Result |
+|---|---|
+| `harness05` (bucket dp4a vs ref) | PASS, 0.0187 ms/launch |
+| `harness09` (T15 gemv/embed/unpack vs ref) | PASS (K=256, K=2048) |
+| `top7` (Top7-3Bit GEMV) | 270 GB/s VRAM, 1.63× vs raw uint4 |
+| `holder_kv` (Hölder KV pruning) | 97.50 % pruned, recall 100 % (×78.19) |
+| `holder_kv_wave` | 98.61 % tiles pruned, `memcmp==0` PASS |
 
 ## What is not verified
 
-- Any real GPU timing, VRAM bandwidth, occupancy or numerical drift on hardware.
-- The CUDA kernels' correctness beyond the notebook outputs.
+- Any real GPU timing on a second GPU generation (T4 vs GB10 are different
+  devices: compare deterministic columns only, never "faster than T4").
+- The CUDA kernels' correctness beyond the harness outputs.
 
 ## Roadmap
 
