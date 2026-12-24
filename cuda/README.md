@@ -27,6 +27,9 @@ notebook cell index in its name.
 nvcc -O3 -arch=sm_75 your_harness.cu 07_top7_gemv_2.cu -o top7
 ```
 
+DGX Spark (GB10, Blackwell, compute capability 12.1) needs CUDA >= 13.0:
+`nvcc -O3 -gencode arch=compute_121,code=sm_121 ...`.
+
 You need to supply the host harness (buffers, launches) that the notebook had.
 
 ## What would make this a real library
